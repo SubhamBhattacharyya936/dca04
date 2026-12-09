@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1220" />
+<title>LawaniHotel — Admin Dashboard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+/* ============ BASE ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#0f7b6c;
+  --primary-dark:#0a5c51;
+  --primary-light:#e6f4f1;
+  --sidebar-bg:#0b1220;
+  --sidebar-bg2:#111c31;
+  --sidebar-text:#c7d2e2;
+  --sidebar-active:#0f7b6c;
+  --accent:#f2b705;
+  --bg:#f2f4f7;
+  --card:#ffffff;
+  --text:#111827;
+  --muted:#6b7280;
+  --border:#e5e7eb;
+  --danger:#e02424;
+  --success:#0e9f6e;
+  --warning:#d97706;
+  --radius:16px;
+  --shadow:0 2px 10px rgba(17,24,39,.06);
+  --shadow-lg:0 12px 32px rgba(17,24,39,.16);
+  --sidebar-w:250px;
+  --topbar-h:62px;
+  --bottomnav-h:62px;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+  -webkit-tap-highlight-color:transparent;
+}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{text-decoration:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:14px}
+.hidden{display:none !important}
+
+/* ============ LOGIN SCREEN ============ */
+#loginScreen{
+  position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:
+    radial-gradient(circle at 15% 15%, rgba(15,123,108,.35), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(242,183,5,.22), transparent 45%),
+    linear-gradient(145deg,#0b1220,#111c31 60%,#0b1220);
+  overflow-y:auto;
+}
+.login-card{
+  width:100%;max-width:400px;background:#fff;border-radius:22px;padding:28px 22px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);animation:fadeUp .4s ease;
+}
+.login-brand{
+  display:flex;align-items:center;gap:9px;font-size:18px;font-weight:700;color:var(--primary);
+  margin-bottom:6px;justify-content:center;
+}
+.login-brand b{color:var(--text)}
+.login-sub{text-align:center;font-size:12px;color:var(--muted);margin-bottom:22px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ============ APP SHELL ============ */
+#adminApp{display:none}
+#adminApp.ready{display:block}
+
+/* Sidebar */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);z-index:300;
+  background:linear-gradient(180deg,var(--sidebar-bg),var(--sidebar-bg2));
+  display:flex;flex-direction:column;
+  transform:translateX(-100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  box-shadow:4px 0 24px rgba(0,0,0,.28);
+}
+.sidebar.open{transform:none}
+@media(min-width:1024px){
+  .sidebar{transform:none;box-shadow:none}
+}
+.sb-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.08);
+}
+.sb-brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:#fff;letter-spacing:-.2px}
+.sb-brand i{color:var(--accent);font-size:17px}
+.sb-brand small{display:block;font-size:9.5px;font-weight:500;color:#7f8ea6;letter-spacing:1.4px;text-transform:uppercase}
+.sb-close{color:#94a3b8;font-size:16px;width:32px;height:32px;border-radius:8px;display:grid;place-items:center}
+.sb-close:hover{background:rgba(255,255,255,.08)}
+@media(min-width:1024px){.sb-close{display:none}}
+
+.sb-nav{padding:14px 10px;display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto}
+.sb-link{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:11px;
+  font-size:13px;font-weight:500;color:var(--sidebar-text);transition:.2s;position:relative;
+}
+.sb-link i{width:20px;text-align:center;font-size:14px;opacity:.85}
+.sb-link:hover{background:rgba(255,255,255,.06);color:#fff}
+.sb-link.active{background:var(--sidebar-active);color:#fff;box-shadow:0 6px 18px rgba(15,123,108,.4)}
+.sb-link.active i{opacity:1}
+.sb-link .count{
+  margin-left:auto;font-size:10px;font-weight:600;background:rgba(255,255,255,.16);
+  padding:2px 7px;border-radius:99px;font-style:normal;
+}
+.sb-link.danger{color:#fca5a5}
+.sb-link.danger:hover{background:rgba(224,36,36,.16);color:#fecaca}
+
+.sb-foot{padding:12px 14px 18px;border-top:1px solid rgba(255,255,255,.08)}
+.sb-user{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-width:0}
+.sb-avatar{
+  width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;
+  display:grid;place-items:center;font-weight:600;font-size:13px;flex:0 0 auto;
+}
+.sb-user div{min-width:0}
+.sb-user span{display:block;font-size:11.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-user small{font-size:10px;color:#7f8ea6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+
+/* Overlay for mobile sidebar */
+.sb-overlay{
+  position:fixed;inset:0;z-index:290;background:rgba(11,18,32,.6);
+  backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.sb-overlay.open{opacity:1;pointer-events:auto}
+@media(min-width:1024px){.sb-overlay{display:none}}
+
+/* Main */
+.main{
+  min-height:100vh;
+  padding-bottom:calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + 12px);
+}
+@media(min-width:1024px){
+  .main{margin-left:var(--sidebar-w);padding-bottom:24px}
+}
+
+/* Topbar */
+.topbar{
+  position:sticky;top:0;z-index:200;height:var(--topbar-h);
+  background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;padding:0 14px;
+}
+.topbar h1{font-size:15px;font-weight:600;letter-spacing:-.2px;flex:1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-btn{
+  width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+  font-size:15px;color:var(--text);transition:.2s;flex:0 0 auto;
+}
+.tb-btn:hover{background:#f3f4f6}
+.tb-btn:active{background:var(--border)}
+@media(min-width:1024px){.tb-menu{display:none}}
+.tb-live{
+  display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;color:var(--success);
+  background:#dcfce7;padding:5px 10px;border-radius:99px;white-space:nowrap;
+}
+.tb-live .dot{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(14,159,110,.5)}70%{box-shadow:0 0 0 7px rgba(14,159,110,0)}100%{box-shadow:0 0 0 0 rgba(14,159,110,0)}}
+@media(max-width:420px){.tb-live{display:none}}
+
+.content{padding:16px 14px}
+@media(min-width:768px){.content{padding:22px 22px}}
+
+/* Bottom nav (mobile) */
+.admin-bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;display:flex;
+  height:calc(var(--bottomnav-h) + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);
+  background:#fff;border-top:1px solid var(--border);
+  box-shadow:0 -2px 14px rgba(17,24,39,.08);
+}
+@media(min-width:1024px){.admin-bottom-nav{display:none}}
+.abn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:9.5px;font-weight:500;color:var(--muted);transition:.2s;
+}
+.abn i{font-size:17px}
+.abn.active{color:var(--primary)}
+
+/* ============ VIEWS ============ */
+.view{display:none}
+.view.active{display:block;animation:fadeUp .28s ease}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.page-head h2{font-size:17px;font-weight:600;letter-spacing:-.2px}
+.page-head p{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* ============ STAT CARDS ============ */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+@media(min-width:768px){.stats{grid-template-columns:repeat(4,1fr);gap:16px}}
+.stat{
+  background:var(--card);border-radius:var(--radius);padding:16px 14px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;transition:.2s;
+}
+.stat:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.stat i.ico{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  font-size:15px;margin-bottom:12px;
+}
+.stat h3{font-size:24px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.stat span{display:block;font-size:11px;color:var(--muted);margin-top:5px;font-weight:500}
+.stat.c1 i.ico{background:#e0f2fe;color:#0369a1}
+.stat.c2 i.ico{background:#dcfce7;color:#15803d}
+.stat.c3 i.ico{background:#fef3c7;color:#b45309}
+.stat.c4 i.ico{background:#ede9fe;color:#6d28d9}
+
+/* Quick actions */
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:768px){.quick-grid{grid-template-columns:repeat(4,1fr)}}
+.quick{
+  background:#fff;border-radius:14px;padding:16px 12px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;
+  font-size:11.5px;font-weight:600;color:var(--text);transition:.2s;
+}
+.quick:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.quick i{width:40px;height:40px;border-radius:12px;background:var(--primary-light);color:var(--primary);display:grid;place-items:center;font-size:15px}
+
+/* ============ TABLES ============ */
+.table-wrap{
+  background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+}
+table{width:100%;border-collapse:collapse;min-width:720px}
+thead th{
+  text-align:left;font-size:10.5px;font-weight:600;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.6px;padding:13px 14px;
+  background:#fafbfc;border-bottom:1px solid var(--border);white-space:nowrap;
+}
+tbody td{
+  padding:12px 14px;font-size:12.5px;border-bottom:1px solid #f1f3f5;vertical-align:middle;
+}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fcfdfe}
+.tbl-img{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#eef1f4;flex:0 0 auto}
+.td-name{font-weight:600;font-size:12.5px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-sub{font-size:10.5px;color:var(--muted);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-actions{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  display:inline-block;font-size:10px;font-weight:600;padding:3px 9px;border-radius:99px;
+  background:var(--primary-light);color:var(--primary-dark);white-space:nowrap;
+}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11px}
+
+/* ============ BUTTONS ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 16px;border-radius:11px;font-weight:600;font-size:12.5px;
+  transition:transform .15s,opacity .2s,background .2s;white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6;pointer-events:none}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 5px 16px rgba(15,123,108,.28)}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-ghost{background:var(--primary-light);color:var(--primary-dark)}
+.btn-ghost:hover{background:#d3ebe6}
+.btn-outline{background:#fff;border:1.5px solid var(--border);color:var(--text)}
+.btn-outline:hover{background:#f9fafb}
+.btn-danger{background:#fee2e2;color:#b91c1c}
+.btn-danger:hover{background:#fecaca}
+.btn-sm{padding:7px 11px;font-size:11.5px;border-radius:9px}
+.btn-icon{width:32px;height:32px;padding:0;border-radius:9px}
+.btn-block{width:100%}
+
+/* ============ FORM FIELDS ============ */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+.field label{font-size:11.5px;font-weight:600;color:var(--muted)}
+.field input,.field textarea,.field select{
+  width:100%;padding:11px 13px;border-radius:11px;border:1.5px solid var(--border);
+  background:#fbfcfd;outline:none;font-size:13.5px;transition:.2s;color:var(--text);
+}
+.field textarea{resize:vertical;min-height:80px}
+.field input:focus,.field textarea:focus,.field select:focus{
+  border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(15,123,108,.1);
+}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.field-row{grid-template-columns:1fr}}
+
+/* Status select */
+select.status-select{
+  padding:6px 10px;border-radius:8px;border:1.5px solid var(--border);font-size:11px;
+  font-weight:600;background:#fff;cursor:pointer;outline:none;
+}
+select.status-select:focus{border-color:var(--primary)}
+
+/* ============ SLIDER CARDS ============ */
+.slider-grid{display:grid;grid-template-columns:repeat(1,1fr);gap:12px}
+@media(min-width:640px){.slider-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.slider-grid{grid-template-columns:repeat(3,1fr)}}
+.slide-item{
+  background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);
+  transition:.2s;
+}
+.slide-item:hover{box-shadow:var(--shadow-lg)}
+.slide-thumb{aspect-ratio:16/9;background:#eef1f4;overflow:hidden}
+.slide-thumb img{width:100%;height:100%;object-fit:cover}
+.slide-body{padding:11px 13px;display:flex;align-items:center;gap:10px}
+.slide-url{
+  flex:1;font-size:10.5px;color:var(--muted);word-break:break-all;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+
+/* ============ MESSAGES ============ */
+.msg-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:768px){.msg-grid{grid-template-columns:repeat(2,1fr)}}
+.msg-card{background:#fff;border-radius:14px;padding:15px;box-shadow:var(--shadow)}
+.msg-head{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.msg-avatar{
+  width:38px;height:38px;border-radius:50%;background:var(--primary-light);color:var(--primary-dark);
+  display:grid;place-items:center;font-weight:700;font-size:14px;flex:0 0 auto;
+}
+.msg-head div{min-width:0;flex:1}
+.msg-head h4{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-head small{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.msg-body{
+  font-size:12.5px;line-height:1.65;color:#374151;background:#f9fafb;border-radius:10px;
+  padding:11px 13px;word-break:break-word;
+}
+.msg-date{font-size:10px;color:var(--muted);margin-top:9px;display:flex;align-items:center;gap:5px}
+
+/* ============ MODAL ============ */
+.modal{
+  position:fixed;inset:0;z-index:700;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(11,18,32,.6);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.modal.open{opacity:1;pointer-events:auto}
+.modal-card{
+  background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;
+  max-height:92vh;overflow-y:auto;padding:20px;position:relative;
+  transform:translateY(24px);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  padding-bottom:calc(20px + env(safe-area-inset-bottom));
+}
+.modal.open .modal-card{transform:none}
+@media(min-width:768px){
+  .modal{align-items:center;padding:24px}
+  .modal-card{border-radius:20px;max-height:88vh;padding-bottom:20px}
+}
+.modal-close{
+  position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;
+  background:#f3f4f6;display:grid;place-items:center;font-size:13px;color:var(--muted);
+}
+.modal-close:hover{background:var(--border)}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:16px;padding-right:34px}
+.modal-actions{display:flex;gap:9px;margin-top:6px}
+.modal-actions .btn{flex:1}
+
+/* Confirm dialog */
+.confirm-card{max-width:380px}
+.confirm-icon{
+  width:52px;height:52px;border-radius:50%;background:#fee2e2;color:var(--danger);
+  display:grid;place-items:center;font-size:20px;margin:0 auto 14px;
+}
+.confirm-card h3{text-align:center;font-size:15px;font-weight:600;margin-bottom:7px}
+.confirm-card p{text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:18px}
+
+/* ============ EMPTY / TOAST / LOADER ============ */
+.empty{
+  background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);
+  text-align:center;padding:44px 22px;color:var(--muted);
+}
+.empty i{font-size:36px;margin-bottom:13px;color:#cbd5e1}
+.empty h3{font-size:14px;color:var(--text);margin-bottom:6px;font-weight:600}
+.empty p{font-size:12px;line-height:1.6;max-width:320px;margin:0 auto}
+
+.toast-wrap{
+  position:fixed;top:calc(var(--topbar-h) + 10px);left:50%;transform:translateX(-50%);
+  z-index:950;display:flex;flex-direction:column;gap:8px;
+  width:calc(100% - 32px);max-width:400px;pointer-events:none;
+}
+.toast{
+  background:#111827;color:#fff;padding:12px 15px;border-radius:12px;font-size:12.5px;
+  display:flex;gap:10px;align-items:center;box-shadow:var(--shadow-lg);
+  animation:toastIn .3s ease;transition:opacity .3s,transform .3s;
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+.toast i{font-size:14px}
+
+.page-loader{
+  position:fixed;inset:0;z-index:1000;background:rgba(242,244,247,.94);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;
+  transition:opacity .3s;
+}
+.spinner{
+  width:38px;height:38px;border-radius:50%;border:3px solid var(--primary-light);
+  border-top-color:var(--primary);animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.page-loader span{font-size:12.5px;color:var(--muted)}
+
+/* login error */
+.auth-error{font-size:12px;color:var(--danger);margin-top:10px;text-align:center;min-height:16px}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand"><i class="fa-solid fa-hotel"></i> Lawani<b>Hotel</b></div>
+    <p class="login-sub">Admin Dashboard — Sign in to continue</p>
+    <form id="adminLoginForm">
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" id="adminEmail" required placeholder="admin@example.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="adminPassword" required placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary btn-block" type="submit" id="adminLoginBtn">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+      </button>
+      <p class="auth-error" id="adminLoginError"></p>
+    </form>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="adminApp">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="sb-brand">
+        <i class="fa-solid fa-hotel"></i>
+        <div>Lawani<b style="color:#fff">Hotel</b><small>Admin Panel</small></div>
+      </div>
+      <button class="sb-close" id="sbClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <nav class="sb-nav" id="sbNav">
+      <a href="#dashboard" class="sb-link" data-route="dashboard">
+        <i class="fa-solid fa-gauge-high"></i> Dashboard
+      </a>
+      <a href="#products" class="sb-link" data-route="products">
+        <i class="fa-solid fa-box"></i> Products
+        <em class="count" id="navCountProducts">0</em>
+      </a>
+      <a href="#orders" class="sb-link" data-route="orders">
+        <i class="fa-solid fa-receipt"></i> Orders
+        <em class="count" id="navCountOrders">0</em>
+      </a>
+      <a href="#slider" class="sb-link" data-route="slider">
+        <i class="fa-solid fa-images"></i> Slider
+      </a>
+      <a href="#messages" class="sb-link" data-route="messages">
+        <i class="fa-solid fa-envelope"></i> Messages
+        <em class="count" id="navCountMessages">0</em>
+      </a>
+      <a href="#" class="sb-link danger" data-logout>
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </a>
+    </nav>
+
+    <div class="sb-foot">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sbAvatar">A</div>
+        <div>
+          <span id="sbEmail">admin@example.com</span>
+          <small>Administrator</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sb-overlay" id="sbOverlay"></div>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <button class="tb-btn tb-menu" id="tbMenu" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <span class="tb-live"><span class="dot"></span> Live</span>
+      <button class="tb-btn" id="tbRefresh" aria-label="Refresh"><i class="fa-solid fa-rotate"></i></button>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="page-head">
+          <div>
+            <h2>Overview</h2>
+            <p>Live statistics from your store</p>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat c1">
+            <i class="ico fa-solid fa-box"></i>
+            <h3 id="statProducts">0</h3>
+            <span>Total Products</span>
+          </div>
+          <div class="stat c2">
+            <i class="ico fa-solid fa-receipt"></i>
+            <h3 id="statOrders">0</h3>
+            <span>Total Orders</span>
+          </div>
+          <div class="stat c3">
+            <i class="ico fa-solid fa-users"></i>
+            <h3 id="statUsers">0</h3>
+            <span>Total Users</span>
+          </div>
+          <div class="stat c4">
+            <i class="ico fa-solid fa-envelope"></i>
+            <h3 id="statMessages">0</h3>
+            <span>Total Messages</span>
+          </div>
+        </div>
+
+        <div class="page-head" style="margin-bottom:12px">
+          <div><h2 style="font-size:14.5px">Quick Actions</h2></div>
+        </div>
+        <div class="quick-grid">
+          <button class="quick" data-goto="products" data-new-product>
+            <i class="fa-solid fa-plus"></i> Add Product
+          </button>
+          <a class="quick" href="#orders">
+            <i class="fa-solid fa-receipt"></i> View Orders
+          </a>
+          <a class="quick" href="#slider">
+            <i class="fa-solid fa-images"></i> Manage Slider
+          </a>
+          <a class="quick" href="#messages">
+            <i class="fa-solid fa-envelope"></i> Messages
+          </a>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section id="view-products" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Products</h2>
+            <p>Create, edit and delete store products</p>
+          </div>
+          <button class="btn btn-primary" id="newProductBtn">
+            <i class="fa-solid fa-plus"></i> New Product
+          </button>
+        </div>
+        <div id="productsContent"></div>
+      </section>
+
+      <!-- ORDERS -->
+      <section id="view-orders" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Orders</h2>
+            <p>Manage all customer orders and update status</p>
+          </div>
+        </div>
+        <div id="ordersContent"></div>
+      </section>
+
+      <!-- SLIDER -->
+      <section id="view-slider" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Slider Images</h2>
+            <p>Images shown in the storefront hero carousel</p>
+          </div>
+          <button class="btn btn-primary" id="newSliderBtn">
+            <i class="fa-solid fa-plus"></i> Add Image
+          </button>
+        </div>
+        <div id="sliderContent"></div>
+      </section>
+
+      <!-- MESSAGES -->
+      <section id="view-messages" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Messages</h2>
+            <p>Contact form submissions from customers</p>
+          </div>
+        </div>
+        <div id="messagesContent"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <nav class="admin-bottom-nav">
+    <a href="#dashboard" class="abn" data-route="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Home</span></a>
+    <a href="#products" class="abn" data-route="products"><i class="fa-solid fa-box"></i><span>Products</span></a>
+    <a href="#orders" class="abn" data-route="orders"><i class="fa-solid fa-receipt"></i><span>Orders</span></a>
+    <a href="#slider" class="abn" data-route="slider"><i class="fa-solid fa-images"></i><span>Slider</span></a>
+    <a href="#messages" class="abn" data-route="messages"><i class="fa-solid fa-envelope"></i><span>Messages</span></a>
+  </nav>
+</div>
+
+<!-- ============ PRODUCT MODAL ============ -->
+<div class="modal" id="productModal">
+  <div class="modal-card">
+    <button class="modal-close" data-close><i class="fa-solid fa-xmark"></i></button>
+    <h3 class="modal-title" id="productModalTitle">New Product</h3>
+    <form id="productForm">
+      <input type="hidden" id="pId">
+      <div class="field">
+        <label>Product Name</label>
+        <input type="text" id="pName" required placeholder="e.g. Classic Cotton Shirt">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Category</label>
+          <input type="text" id="pCategory" required placeholder="e.g. Clothing">
+        </div>
+        <div class="field">
+          <label>Price (₹)</label>
+          <input type="number" id="pPrice" required min="0" step="0.01" placeholder="999">
+        </div>
+      </div>
+      <div class="field">
+        <label>Image URL</label>
+        <input type="url" id="pImage" required placeholder="https://example.com/image.jpg">
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea id="pDescription" required placeholder="Describe the product..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="productSubmit">Save Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ SLIDER MODAL ============ -->
+<div class="modal" id="sliderModal">
+  <div class="modal-card">
+    <button class="modal-close" data-close><i class="fa-solid fa-xmark"></i></button>
+    <h3 class="modal-title">Add Slider Image</h3>
+    <form id="sliderForm">
+      <div class="field">
+        <label>Image URL</label>
+        <input type="url" id="sImage" required placeholder="https://example.com/banner.jpg">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="sliderSubmit">Add Image</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ CONFIRM MODAL ============ -->
+<div class="modal" id="confirmModal">
+  <div class="modal-card confirm-card">
+    <div class="confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p id="confirmText">This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" data-close>Cancel</button>
+      <button class="btn btn-danger" id="confirmYes">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- Loader -->
+<div class="page-loader" id="pageLoader">
+  <div class="spinner"></div>
+  <span>Loading dashboard…</span>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+import {
+  getDatabase, ref, set, get, push, update, remove, onValue
+} from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+/* ================= FIREBASE ================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyBJa9Yh7jcW0NMAWL9U19-0aAlJHc6kfmY",
+  authDomain: "dca04-bb67e.firebaseapp.com",
+  databaseURL: "https://dca04-bb67e-default-rtdb.firebaseio.com",
+  projectId: "dca04-bb67e",
+  storageBucket: "dca04-bb67e.firebasestorage.app",
+  messagingSenderId: "171266530646",
+  appId: "1:171266530646:web:b803d317d048eccf82caf7"
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getDatabase(app);
+
+/* ================= HELPERS ================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+const money = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+const PLACEHOLDER = "data:image/svg+xml;charset=utf-8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22><rect width=%22400%22 height=%22400%22 fill=%22%23eef1f4%22/><text x=%22200%22 y=%22212%22 font-family=%22sans-serif%22 font-size=%2222%22 fill=%22%239aa3af%22 text-anchor=%22middle%22>No Image</text></svg>";
+
+function attachImgFallback(container) {
+  container.querySelectorAll('img').forEach(img => {
+    if (img.dataset.fb) return;
+    img.dataset.fb = '1';
+    img.addEventListener('error', () => { img.src = PLACEHOLDER; }, { once: true });
+  });
+}
+
+function toast(msg, type = 'info') {
+  const wrap = $('#toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  const icon = type === 'success' ? 'fa-circle-check'
+             : type === 'error'   ? 'fa-circle-exclamation'
+             : 'fa-circle-info';
+  el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(msg)}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-12px)';
+    setTimeout(() => el.remove(), 320);
+  }, 2600);
+}
+
+const fmtDate = ts => {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) +
+         ' • ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+};
+
+function authError(err) {
+  const map = {
+    'auth/invalid-email': 'Please enter a valid email address.',
+    'auth/user-not-found': 'No account found with this email.',
+    'auth/wrong-password': 'Incorrect password. Please try again.',
+    'auth/invalid-credential': 'Invalid email or password.',
+    'auth/invalid-login-credentials': 'Invalid email or password.',
+    'auth/too-many-requests': 'Too many attempts. Please try again later.',
+    'auth/network-request-failed': 'Network error. Check your connection.',
+    'auth/missing-password': 'Please enter your password.'
+  };
+  return map[err.code] || err.message || 'Something went wrong. Please try again.';
+}
+
+/* ================= STATE ================= */
+const state = {
+  user: null,
+  products: [],   // { id, name, category, price, description, imageUrl }
+  orders: [],     // { id, ... }
+  slider: [],     // { id, downloadURL }
+  messages: [],   // { id, ... }
+  usersCount: 0
+};
+
+const unsub = { products: null, orders: null, slider: null, messages: null, users: null };
+
+/* ================= ROUTING ================= */
+const ROUTES = ['dashboard', 'products', 'orders', 'slider', 'messages'];
+const TITLES = {
+  dashboard: 'Dashboard',
+  products: 'Products',
+  orders: 'Orders',
+  slider: 'Slider',
+  messages: 'Messages'
+};
+
+function currentRoute() {
+  const h = (location.hash || '').replace('#', '').trim();
+  return ROUTES.includes(h) ? h : 'dashboard';
+}
+
+function renderRoute() {
+  const route = currentRoute();
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + route));
+  $$('.sb-link[data-route]').forEach(n => n.classList.toggle('active', n.dataset.route === route));
+  $$('.abn[data-route]').forEach(n => n.classList.toggle('active', n.dataset.route === route));
+  $('#pageTitle').textContent = TITLES[route];
+  window.scrollTo(0, 0);
+
+  if (route === 'products') renderProducts();
+  if (route === 'orders') renderOrders();
+  if (route === 'slider') renderSlider();
+  if (route === 'messages') renderMessages();
+  if (route === 'dashboard') renderDashboard();
+}
+
+window.addEventListener('hashchange', renderRoute);
+
+/* ================= MODAL HELPERS ================= */
+function openModal(id) { $('#' + id)?.classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeModal(id) { $('#' + id)?.classList.remove('open'); document.body.style.overflow = ''; }
+function closeAllModals() {
+  $$('.modal').forEach(m => m.classList.remove('open'));
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) {
+    const modal = e.target.closest('.modal');
+    if (modal) closeModal(modal.id);
+  }
+  if (e.target.classList.contains('modal')) closeModal(e.target.id);
+});
+
+/* ================= SIDEBAR ================= */
+function openSidebar() { $('#sidebar').classList.add('open'); $('#sbOverlay').classList.add('open'); }
+function closeSidebar() { $('#sidebar').classList.remove('open'); $('#sbOverlay').classList.remove('open'); }
+
+/* ================= DASHBOARD ================= */
+function renderDashboard() {
+  $('#statProducts').textContent = state.products.length;
+  $('#statOrders').textContent = state.orders.length;
+  $('#statUsers').textContent = state.usersCount;
+  $('#statMessages').textContent = state.messages.length;
+
+  $('#navCountProducts').textContent = state.products.length;
+  $('#navCountOrders').textContent = state.orders.length;
+  $('#navCountMessages').textContent = state.messages.length;
+}
+
+/* ================= PRODUCTS ================= */
+function renderProducts() {
+  const wrap = $('#productsContent');
+
+  if (!state.products.length) {
+    wrap.innerHTML = `<div class="empty">
+      <i class="fa-solid fa-box-open"></i>
+      <h3>No products yet</h3>
+      <p>Add your first product to start selling on the storefront.</p>
+    </div>`;
+    return;
+  }
+
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Description</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${state.products.map(p => `
+            <tr>
+              <td><img class="tbl-img" src="${escapeHtml(p.imageUrl || '')}" alt=""></td>
+              <td><div class="td-name">${escapeHtml(p.name || 'Untitled')}</div></td>
+              <td><span class="chip">${escapeHtml(p.category || 'General')}</span></td>
+              <td><strong>${money(p.price)}</strong></td>
+              <td><div class="td-sub">${escapeHtml(p.description || '—')}</div></td>
+              <td>
+                <div class="td-actions">
+                  <button class="btn btn-ghost btn-sm btn-icon" data-edit-product="${escapeHtml(p.id)}" title="Edit">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                  <button class="btn btn-danger btn-sm btn-icon" data-del-product="${escapeHtml(p.id)}" title="Delete">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+
+  attachImgFallback(wrap);
+}
+
+function openProductModal(productId = null) {
+  const form = $('#productForm');
+  form.reset();
+  $('#pId').value = '';
+
+  if (productId) {
+    const p = state.products.find(x => x.id === productId);
+    if (!p) return toast('Product not found', 'error');
+    $('#productModalTitle').textContent = 'Edit Product';
+    $('#pId').value = p.id;
+    $('#pName').value = p.name || '';
+    $('#pCategory').value = p.category || '';
+    $('#pPrice').value = p.price ?? '';
+    $('#pImage').value = p.imageUrl || '';
+    $('#pDescription').value = p.description || '';
+  } else {
+    $('#productModalTitle').textContent = 'New Product';
+  }
+
+  openModal('productModal');
+}
+
+$('#productForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#productSubmit');
+  const id = $('#pId').value.trim();
+  const payload = {
+    name: $('#pName').value.trim(),
+    category: $('#pCategory').value.trim(),
+    price: Number($('#pPrice').value) || 0,
+    imageUrl: $('#pImage').value.trim(),
+    description: $('#pDescription').value.trim()
+  };
+
+  if (!payload.name || !payload.category || !payload.imageUrl || !payload.description) {
+    return toast('Please fill in all fields', 'error');
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+
+  try {
+    if (id) {
+      await update(ref(db, `products/${id}`), payload);
+      toast('Product updated', 'success');
+    } else {
+      const newRef = push(ref(db, 'products'));
+      await set(newRef, payload);
+      toast('Product created', 'success');
+    }
+    closeModal('productModal');
+  } catch (err) {
+    console.error(err);
+    toast('Could not save product', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save Product';
+  }
+});
+
+async function deleteProduct(productId) {
+  try {
+    await remove(ref(db, `products/${productId}`));
+    toast('Product deleted', 'success');
+  } catch (err) {
+    console.error(err);
+    toast('Could not delete product', 'error');
+  }
+}
+
+/* ================= ORDERS ================= */
+const STATUSES = ['Pending', 'Confirmed', 'Preparing', 'Shipped', 'Delivered', 'Cancelled'];
+
+const statusClass = s => {
+  const k = String(s || 'Pending').toLowerCase();
+  return 'st-' + (['pending', 'confirmed', 'preparing', 'shipped', 'delivered', 'cancelled'].includes(k) ? k : 'pending');
+};
+
+function statusPill(status) {
+  const map = {
+    pending: 'background:#fef3c7;color:#92400e',
+    confirmed: 'background:#dbeafe;color:#1e40af',
+    preparing: 'background:#ede9fe;color:#5b21b6',
+    shipped: 'background:#cffafe;color:#155e75',
+    delivered: 'background:#dcfce7;color:#166534',
+    cancelled: 'background:#fee2e2;color:#991b1b'
+  };
+  const key = String(status || 'Pending').toLowerCase();
+  return `<span class="status-pill" style="font-size:10.5px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;${map[key] || map.pending}">${escapeHtml(status || 'Pending')}</span>`;
+}
+
+function renderOrders() {
+  const wrap = $('#ordersContent');
+
+  if (!state.orders.length) {
+    wrap.innerHTML = `<div class="empty">
+      <i class="fa-solid fa-receipt"></i>
+      <h3>No orders yet</h3>
+      <p>Customer orders will appear here as soon as they place them.</p>
+    </div>`;
+    return;
+  }
+
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <table style="min-width:1080px">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Delivery Address</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${state.orders.map(o => {
+            const shortId = String(o.orderId || o.id || '').slice(-8).toUpperCase();
+            return `
+              <tr>
+                <td><span class="mono">#${escapeHtml(shortId)}</span></td>
+                <td><div class="td-name">${escapeHtml(o.username || '—')}</div></td>
+                <td><span class="mono">${escapeHtml(o.phoneNumber || '—')}</span></td>
+                <td><div class="td-sub">${escapeHtml(o.userEmail || '—')}</div></td>
+                <td><div class="td-sub" style="max-width:240px;white-space:normal">${escapeHtml(o.shippingAddress || '—')}</div></td>
+                <td><div class="td-sub" style="white-space:nowrap">${fmtDate(o.date)}</div></td>
+                <td><strong>${money(o.totalAmount)}</strong></td>
+                <td>
+                  <select class="status-select" data-order-status="${escapeHtml(o.id)}">
+                    ${STATUSES.map(s => `<option value="${s}" ${String(o.status || 'Pending') === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                </td>
+                <td>
+                  <div class="td-actions">
+                    <button class="btn btn-danger btn-sm btn-icon" data-del-order="${escapeHtml(o.id)}" title="Delete order">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+async function updateOrderStatus(orderId, status) {
+  try {
+    await update(ref(db, `orders/${orderId}`), { status });
+    toast(`Order marked as ${status}`, 'success');
+  } catch (err) {
+    console.error(err);
+    toast('Could not update status', 'error');
+  }
+}
+
+async function deleteOrder(orderId) {
+  try {
+    await remove(ref(db, `orders/${orderId}`));
+    toast('Order deleted', 'success');
+  } catch (err) {
+    console.error(err);
+    toast('Could not delete order', 'error');
+  }
+}
+
+/* ================= SLIDER ================= */
+function renderSlider() {
+  const wrap = $('#sliderContent');
+
+  if (!state.slider.length) {
+    wrap.innerHTML = `<div class="empty">
+      <i class="fa-solid fa-images"></i>
+      <h3>No slider images</h3>
+      <p>Add banner images to display them in the storefront hero carousel.</p>
+    </div>`;
+    return;
+  }
+
+  wrap.innerHTML = `
+    <div class="slider-grid">
+      ${state.slider.map(s => `
+        <div class="slide-item">
+          <div class="slide-thumb"><img src="${escapeHtml(s.downloadURL)}" alt="Slide"></div>
+          <div class="slide-body">
+            <span class="slide-url">${escapeHtml(s.downloadURL)}</span>
+            <button class="btn btn-danger btn-sm btn-icon" data-del-slide="${escapeHtml(s.id)}" title="Delete">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+
+  attachImgFallback(wrap);
+}
+
+$('#sliderForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#sliderSubmit');
+  const url = $('#sImage').value.trim();
+  if (!url) return toast('Please enter an image URL', 'error');
+
+  btn.disabled = true;
+  btn.textContent = 'Adding...';
+
+  try {
+    const newRef = push(ref(db, 'sliderImages'));
+    await set(newRef, { downloadURL: url });
+    $('#sliderForm').reset();
+    closeModal('sliderModal');
+    toast('Slider image added', 'success');
+  } catch (err) {
+    console.error(err);
+    toast('Could not add image', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Add Image';
+  }
+});
+
+async function deleteSlide(id) {
+  try {
+    await remove(ref(db, `sliderImages/${id}`));
+    toast('Slider image deleted', 'success');
+  } catch (err) {
+    console.error(err);
+    toast('Could not delete image', 'error');
+  }
+}
+
+/* ================= MESSAGES ================= */
+function renderMessages() {
+  const wrap = $('#messagesContent');
+
+  if (!state.messages.length) {
+    wrap.innerHTML = `<div class="empty">
+      <i class="fa-solid fa-envelope-open"></i>
+      <h3>No messages</h3>
+      <p>Contact form submissions from customers will appear here.</p>
+    </div>`;
+    return;
+  }
+
+  wrap.innerHTML = `
+    <div class="msg-grid">
+      ${state.messages.map(m => `
+        <div class="msg-card">
+          <div class="msg-head">
+            <div class="msg-avatar">${escapeHtml((m.name || 'U').charAt(0).toUpperCase())}</div>
+            <div>
+              <h4>${escapeHtml(m.name || 'Anonymous')}</h4>
+              <small>${escapeHtml(m.email || '—')}</small>
+            </div>
+          </div>
+          <div class="msg-body">${escapeHtml(m.message || '')}</div>
+          <div class="msg-date"><i class="fa-regular fa-clock"></i> ${fmtDate(m.date)}</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+/* ================= CONFIRM DIALOG ================= */
+let confirmCallback = null;
+
+function askConfirm(title, text, cb) {
+  $('#confirmTitle').textContent = title;
+  $('#confirmText').textContent = text;
+  confirmCallback = cb;
+  openModal('confirmModal');
+}
+
+$('#confirmYes').addEventListener('click', async () => {
+  const cb = confirmCallback;
+  confirmCallback = null;
+  closeModal('confirmModal');
+  if (typeof cb === 'function') await cb();
+});
+
+/* ================= GLOBAL CLICK DELEGATION ================= */
+document.addEventListener('click', e => {
+  /* sidebar toggle */
+  if (e.target.closest('#tbMenu')) { openSidebar(); return; }
+  if (e.target.closest('#sbClose')) { closeSidebar(); return; }
+  if (e.target.closest('#sbOverlay')) { closeSidebar(); return; }
+  if (e.target.closest('.sb-link')) { closeSidebar(); return; }
+
+  /* refresh */
+  if (e.target.closest('#tbRefresh')) {
+    toast('Data is live — no refresh needed', 'success');
+    return;
+  }
+
+  /* new product */
+  if (e.target.closest('#newProductBtn') || e.target.closest('[data-new-product]')) {
+    openProductModal();
+    return;
+  }
+
+  /* edit product */
+  const editBtn = e.target.closest('[data-edit-product]');
+  if (editBtn) { openProductModal(editBtn.dataset.editProduct); return; }
+
+  /* delete product */
+  const delProd = e.target.closest('[data-del-product]');
+  if (delProd) {
+    const p = state.products.find(x => x.id === delProd.dataset.delProduct);
+    askConfirm('Delete product?', `“${p?.name || 'This product'}” will be permanently removed from the store.`,
+      () => deleteProduct(delProd.dataset.delProduct));
+    return;
+  }
+
+  /* delete order */
+  const delOrder = e.target.closest('[data-del-order]');
+  if (delOrder) {
+    askConfirm('Delete order?', 'This order will be permanently deleted from the database.',
+      () => deleteOrder(delOrder.dataset.delOrder));
+    return;
+  }
+
+  /* new slide */
+  if (e.target.closest('#newSliderBtn')) { $('#sliderForm').reset(); openModal('sliderModal'); return; }
+
+  /* delete slide */
+  const delSlide = e.target.closest('[data-del-slide]');
+  if (delSlide) {
+    askConfirm('Delete image?', 'This slider image will be removed from the storefront carousel.',
+      () => deleteSlide(delSlide.dataset.delSlide));
+    return;
+  }
+
+  /* quick action goto */
+  const goto = e.target.closest('[data-goto]');
+  if (goto && !goto.hasAttribute('href')) {
+    location.hash = '#' + goto.dataset.goto;
+    return;
+  }
+
+  /* logout */
+  if (e.target.closest('[data-logout]')) {
+    e.preventDefault();
+    askConfirm('Logout?', 'You will be signed out of the admin dashboard.',
+      async () => {
+        try { await signOut(auth); toast('Logged out', 'success'); }
+        catch (err) { toast('Could not logout', 'error'); }
+      });
+    return;
+  }
+});
+
+/* status dropdown change */
+document.addEventListener('change', e => {
+  const sel = e.target.closest('[data-order-status]');
+  if (sel) updateOrderStatus(sel.dataset.orderStatus, sel.value);
+});
+
+/* ================= LOGIN ================= */
+$('#adminLoginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#adminEmail').value.trim();
+  const pass = $('#adminPassword').value;
+  const errEl = $('#adminLoginError');
+  const btn = $('#adminLoginBtn');
+
+  errEl.textContent = '';
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing in...';
+
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+    $('#adminLoginForm').reset();
+    toast('Welcome, admin!', 'success');
+  } catch (err) {
+    errEl.textContent = authError(err);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
+  }
+});
+
+/* ================= AUTH LISTENERS ================= */
+onAuthStateChanged(auth, user => {
+  state.user = user || null;
+
+  if (user) {
+    $('#loginScreen').classList.add('hidden');
+    $('#adminApp').classList.add('ready');
+
+    $('#sbEmail').textContent = user.email || 'admin@example.com';
+    $('#sbAvatar').textContent = (user.email || 'A').charAt(0).toUpperCase();
+
+    attachListeners();
+    if (!location.hash) location.hash = '#dashboard';
+    renderRoute();
+    renderDashboard();
+  } else {
+    $('#loginScreen').classList.remove('hidden');
+    $('#adminApp').classList.remove('ready');
+    detachListeners();
+    closeSidebar();
+  }
+
+  const loader = $('#pageLoader');
+  if (loader) {
+    loader.style.opacity = '0';
+    setTimeout(() => loader.remove(), 320);
+  }
+});
+
+/* ================= FIREBASE LISTENERS ================= */
+function attachListeners() {
+  detachListeners();
+
+  unsub.products = onValue(ref(db, 'products'), snap => {
+    const val = snap.val() || {};
+    state.products = Object.entries(val).map(([id, p]) => ({ id, ...p }));
+    if (currentRoute() === 'products') renderProducts();
+    renderDashboard();
+  });
+
+  unsub.orders = onValue(ref(db, 'orders'), snap => {
+    const val = snap.val() || {};
+    const list = [];
+    Object.entries(val).forEach(([uid, userOrders]) => {
+      if (!userOrders || typeof userOrders !== 'object') return;
+      Object.entries(userOrders).forEach(([oid, o]) => {
+        if (!o || typeof o !== 'object') return;
+        list.push({ id: oid, ...o, userId: o.userId || uid });
+      });
+    });
+    list.sort((a, b) => (b.date || 0) - (a.date || 0));
+    state.orders = list;
+    if (currentRoute() === 'orders') renderOrders();
+    renderDashboard();
+  });
+
+  unsub.slider = onValue(ref(db, 'sliderImages'), snap => {
+    const val = snap.val() || {};
+    state.slider = Object.entries(val).map(([id, s]) => ({
+      id,
+      downloadURL: s.downloadURL || s.url || ''
+    })).filter(s => s.downloadURL);
+    if (currentRoute() === 'slider') renderSlider();
+  });
+
+  unsub.messages = onValue(ref(db, 'messages'), snap => {
+    const val = snap.val() || {};
+    state.messages = Object.entries(val)
+      .map(([id, m]) => ({ id, ...m }))
+      .sort((a, b) => (b.date || 0) - (a.date || 0));
+    if (currentRoute() === 'messages') renderMessages();
+    renderDashboard();
+  });
+
+  unsub.users = onValue(ref(db, 'users'), snap => {
+    const val = snap.val() || {};
+    state.usersCount = Object.keys(val).length;
+    renderDashboard();
+  });
+}
+
+function detachListeners() {
+  Object.keys(unsub).forEach(k => {
+    if (typeof unsub[k] === 'function') {
+      try { unsub[k](); } catch (e) { /* ignore */ }
+      unsub[k] = null;
+    }
+  });
+}
+
+/* ================= INIT ================= */
+if (!location.hash) location.hash = '#dashboard';
+renderRoute();
+
+setTimeout(() => {
+  const loader = $('#pageLoader');
+  if (loader) { loader.style.opacity = '0'; setTimeout(() => loader.remove(), 320); }
+}, 6000);
+</script>
+</body>
+</html>
